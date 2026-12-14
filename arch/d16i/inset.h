@@ -2,7 +2,7 @@
 #define inset
 #endif //_HEADER_FILE_H_
 //FULL ISA DESCRIPTION (D16i Arch)
-//Defenitions of the intructions of the D16i Architecture
+//Definitions of the instructions of the D16i Architecture
 //RISC Instructions
 #define iNOOP            0x00
 #define iLI              0x01 //Load immediate
@@ -29,7 +29,7 @@
 #define iSHFTR           0x0d
 
 //INMI Instruction
-#define iSPpp            0x00 //Increment SP keept becase its faster this way
+#define iSPpp            0x00 //Increment SP kept because its faster this way
 #define iSPss            0x01 //Decrement SP
 //#define iBP_SET		 0x02 //BP <= SP Replaced by MOV BP SP
 //#define iSTSMR           0x02
@@ -81,16 +81,16 @@
 #define iGPR             0x00
 #define iSPR             0x01
 
-#define STACK_ADDR       0xff //Just because of the standarts, its 0xffff but this is used fot HI and Lo
+#define STACK_ADDR       0xff //Just because of the standards, its 0xffff but this is used for HI and Lo
 /*
-ERRR ERROR_REGISTER: Any illegal execution will create an exeption code on this register
+ERRR ERROR_REGISTER: Any illegal execution will create an exception code on this register
 */
 
 /*
 Atomic Instructions
 #define LL //Load Link
 #define SC //Store Conditional
-ALR register is nedded to implement that
+ALR register is needed to implement that
 #define ALR
 Also there are not Branch slots, because there will be no multi threading implementation
 */

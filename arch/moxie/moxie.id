@@ -23,7 +23,7 @@ arg registers
 /*
     0	status register with the following bit values:
     1	a pointer to the Exception Handler routine (invoked by swi, IRQs, Divide by Zero and illegal instructions (bad))
-    2	upon invocation of the Excecption Handler (see above), special register 2 will have one of four values..
+    2	upon invocation of the Exception Handler (see above), special register 2 will have one of four values..
     3	the swi request number (by convention)
     4	address of the supervisor mode stack on which exceptions are executed
     5	return address upon entering the exception handler

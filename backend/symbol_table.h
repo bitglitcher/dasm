@@ -11,7 +11,7 @@ typedef struct
 {
     int val;
     char* identifier;
-    int type; //Just to diferentiate between val and identifier
+    int type; //Just to differentiate between val and identifier
 } LIST_NODE;
 
 typedef struct

@@ -6,7 +6,7 @@
 
 
 
-/*regiter defenitions*/
+/*register definitions*/
 extern char* regs [];
 extern int reg_addr [];
 

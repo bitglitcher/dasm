@@ -113,13 +113,13 @@ SYMBOL_NODE* search_symbol(SYMBOL_TABLE* symbol_table, char* name, char* domain)
     //Check if table exist xdxdxd
     if(symbol_table)
     {
-        //Now loop throught the whole thing
+        //Now loop through the whole thing
         for(int i = 0;i <= symbol_table->size;i++)
         {
             //Check node exists
             if((symbol_table->data + i) != NULL)
             {
-                //Compare node atributtes
+                //Compare node attributes
                 if((strcmp(symbol_table->data[i].name, name) == 0) && (strcmp(symbol_table->data[i].domain, domain) == 0))
                 {
                     return (symbol_table->data + i);

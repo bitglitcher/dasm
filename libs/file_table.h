@@ -9,7 +9,7 @@ typedef struct
 {
     char* data;
     char* name;
-    size_t size; //Data lenght
+    size_t size; //Data length
 } FILE_NODE;
 
 typedef struct

@@ -10,7 +10,7 @@
 
 typedef struct
 {
-    char* name; //Define indentifier
+    char* name; //Define identifier
     char* contents;
 } define_entry_t;
 

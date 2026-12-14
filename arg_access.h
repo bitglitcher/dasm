@@ -1,5 +1,5 @@
 /*
- * Autor: Benjamin Herrera Navarro
+ * Author: Benjamin Herrera Navarro
  * 8/10/2020 7:12 AM
  * This file provides helper macros for better access of argument nodes
  */

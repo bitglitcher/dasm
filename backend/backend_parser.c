@@ -1,6 +1,6 @@
 /*
    Written by: Benjamin Herrera Navarro
-   Backend interface lenguage
+   Backend interface language
    */
 
 #include <argp.h>
@@ -27,11 +27,11 @@ extern void print_symbol_table();
 
 #define DEFAULT_C_FILE "target.c"
 #define DEFAULT_HEADER_FILE "target.h"
-#define DEFALUT_INPUT_FILE "target.id" 
+#define DEFAULT_INPUT_FILE "target.id"
 
 #define PROLOGUE_H "#ifndef _TARGET_\n#define _TARGET_\n\n#include \"../internals.h\"\n#include \"../libs/bin_buffer.h\"\n\n\n\n"
 
-#define EPILOUGE_H "\n\n\n\n#endif\n"
+#define EPILOGUE_H "\n\n\n\n#endif\n"
 
 //Define libraries to include in the target.c file
 #define PROLOGUE_C "#include <stdio.h>\n#include <string.h>\n#include \"target.h\"\n#include \"../arg_access.h\"\n#include \"../helper_f.h\"\n\n"
@@ -39,10 +39,10 @@ extern void print_symbol_table();
 
 //ARGUMENT NODE TEMPLATE STRUCTURE
 
-#define ARG_TEMPLATE_PROLOUGE(name) ARG_NODE_TEMPLATE##name
+#define ARG_TEMPLATE_PROLOGUE(name) ARG_NODE_TEMPLATE##name
 #define ARG_TEMPLATE_EPILOGUE "}"
 
-#define ARG_NODES_INFO "//Join all the ARG_NODE_TEMPLATE defenition into a pointer array,\n//so the assembler backend can reference the argument nodes\n"
+#define ARG_NODES_INFO "//Join all the ARG_NODE_TEMPLATE definition into a pointer array,\n//so the assembler backend can reference the argument nodes\n"
 
 #define INS_TEMPLATE_ARRAY_INFO "\n//Pointers to the instruction nodes, so the assembler can use them\n"
 
@@ -101,7 +101,7 @@ void gen_keywords(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _h_file)
     //all nodes within the scope_type of arg are keywords
     /*Better adding it to an struct with name and value*/
     printf("----------------ARG DOMAINS----------------\n");
-    //extract and print all arg domains and create instaces of them
+    //extract and print all arg domains and create instances of them
     if(symbol_table)
     {
         fputs("/*----------------KEYWORDS----------------*/\n", _c_file);
@@ -177,7 +177,7 @@ void gen_keywords(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _h_file)
     }
 }
 /*
-   The strcuture that this function should generate
+   The structure that this function should generate
 
    typedef struct
    {
@@ -289,7 +289,7 @@ void gen_ins(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _h_file)
                         {
                             if(symbol_table->data[x].scope_type == TYPE_MNEMONIC)
                             {
-                                //Name memeber for index i, because thats the inital node
+                                //Name member for index i, because that's the initial node
                                 printf("\t\t\t\tname -> %s, domain -> %s\n", symbol_table->data[i].name, symbol_table->data[x].domain);
                                 if(strcmp(symbol_table->data[x].domain, symbol_table->data[i].name) == 0)
                                 {
@@ -445,7 +445,7 @@ void gen_ins_functions(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _c_heade
                                 }
                             }   
                         }
-                    }                   //Now serch for the C code node
+                    }                   //Now search for the C code node
                     fputs("}\n", _c_file);
                 }
             }
@@ -500,8 +500,8 @@ int main(int argc, char* argv[])
 
     if(arguments.input_file == NULL)
     {
-        printf(ANSI_COLOR_YELLOW "Warning: " ANSI_COLOR_RESET "Using DEAFULT input name\n");
-        arguments.input_file = DEFALUT_INPUT_FILE;
+        printf(ANSI_COLOR_YELLOW "Warning: " ANSI_COLOR_RESET "Using DEFAULT input name\n");
+        arguments.input_file = DEFAULT_INPUT_FILE;
     }
 
     if(arguments.prefix == NULL)
@@ -546,7 +546,7 @@ int main(int argc, char* argv[])
         //Get file size
         fseek (input_file, 0, SEEK_END);   // non-portable
         file_size = ftell(input_file);
-        //Go to the begining
+        //Go to the beginning
         rewind (input_file);
         printf("file size: %ld\n", file_size);
         input_buffer = malloc((size_t)file_size + 1);
@@ -567,7 +567,7 @@ int main(int argc, char* argv[])
 
     if(c_header != NULL & c_file != NULL)
     {
-        //Initilize
+        //Initialize
         init_symbol_table(&symbol_table);
         reset_identifiers();
         //Call preprocessor functions
@@ -589,7 +589,7 @@ int main(int argc, char* argv[])
         gen_ins(&symbol_table, c_file, c_header);
         //gen_ins_encoding(&symbol_table, c_file, c_header);
         gen_ins_functions(&symbol_table, c_file, c_header);
-        fputs(EPILOUGE_H, c_header);
+        fputs(EPILOGUE_H, c_header);
 
         fclose(c_file);
         fclose(c_header);

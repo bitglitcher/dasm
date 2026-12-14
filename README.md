@@ -62,7 +62,7 @@ After compiling the binary file will be located at `build/bin/`
 
 # The Backend
 
-Each architecture backend requires its own foler at `arch/arch_name`, for example `arch/mips1`.
+Each architecture backend requires its own folder at `arch/arch_name`, for example `arch/mips1`.
 On the architecture folder, you need to create a file named the same as your architecture, for example `mips.id`.
 After creating the instruction description file you can start describing your architecture.
 
@@ -91,17 +91,17 @@ The definition can be broken into parts.
 
 `arg` This defines an Argument type definition.
 `registers` Is just an identifier to identify the set of arguments.
-`{` Opens the body of the argument defenition.
+`{` Opens the body of the argument definition.
 `(R1){0x01}` This defines a link. This links `R1` to constant `0x01`.
 We can also declare multiple link by separating them with a comma.
 `}` At the end we close the definition.
 
 
 
-At this point we have just declared what `R0` means, but we havent declarent `ld`(The mnemonic) or `0xff` a value. We dont need to declare what constants are
-because the assembler already provides an argument for it, which is the type `numeric`. At this point we declared the operands, we now need to declare the order of those operands and the instruction mnemonic; We do so with instruction description templates.
+At this point we have just declared what `R0` means, but we haven't declared `ld` (the mnemonic) or `0xff` a value. We don't need to declare what constants are
+because the assembler already provides an argument for it, which is the type `numeric`. At this point we declared the operands, we now need to declare the order of those operands and the instruction mnemonic; we do so with instruction description templates.
 
-This is an example of a instruction descriprion tenplate (IDT).
+This is an example of an instruction description template (IDT).
 
 ```
 def <Instruction Mnemonic> {
@@ -155,7 +155,7 @@ def ld {
 }
 ```
 
-This is one of the most important parts of an IDT, the op1 and op2. Dont actually define the order of the operands, they define a way to link multiple argument names into a single operand. The part that defines the order of the operands is actually the order on how they are declared. For example in the next example, the register operand will go first and the numeric operand go second.
+This is one of the most important parts of an IDT, the op1 and op2. Don't actually define the order of the operands, they define a way to link multiple argument names into a single operand. The part that defines the order of the operands is actually the order on how they are declared. For example in the next example, the register operand will go first and the numeric operand go second.
 
 ```
     arg_template{
@@ -165,7 +165,7 @@ This is one of the most important parts of an IDT, the op1 and op2. Dont actuall
     }
 ```
 
-## Enconding
+## Encoding
 One of the internal components of an IDT is the encode scope  `encode {""}`, after the assembler matches the IDTs by using the `arg_template` (Argument Template) declaration on each IDT. It then will execute the C code on the `encode` scope. The encode scope is a way for the programmer to have more flexibility on how the instruction will be encoded and on how it will be stored.
 
 ```
@@ -182,10 +182,10 @@ The backend generator will generate a similar function as the next example.
 void addu_encode_function(BIN_BUFFER* bin_buffer, ARG_TABLE* arg_table, int op)
 ```
 
-The code inside of the encode scope will be allocated on a function with the same arguments. The `bin_buffer` is the output buffer for the assembler. Here is were all the assembled instruction will be stored into. The `arg_table` argument is an struct that contains all the operand values. And the `op` is like an unique ID for each instruction.
-Accesing each structure to assemble the instruction can get complicated, so there are macros to help access such structures, defined in arg_access.h
+The code inside of the encode scope will be allocated on a function with the same arguments. The `bin_buffer` is the output buffer for the assembler. Here is where all the assembled instruction will be stored into. The `arg_table` argument is an struct that contains all the operand values. And the `op` is like an unique ID for each instruction.
+Accessing each structure to assemble the instruction can get complicated, so there are macros to help access such structures, defined in arg_access.h
 
-Now we know that some instructions use the same encoding squeme, and to make it easier to do instruction encoding we use MACROS. Defining macros can be done somewhere on the instruction desciprion file. By doing:
+Now we know that some instructions use the same encoding scheme, and to make it easier to do instruction encoding we use MACROS. Defining macros can be done somewhere on the instruction description file. By doing:
 ```
 macros 
 {"
@@ -203,7 +203,7 @@ By using macros the encode scope can look something like this:
 encode 
 {
 "
-  //We refer to this macros as "Arg Access Macros" defined in arg_access.h
+  //We refer to these macros as "Arg Access Macros" defined in arg_access.h
   APPEND_BYTE(GET_SIZE_32_SEC_1(ENCODE_R(I_ADDU, GET_OP1_VAL, GET_OP2_VAL, GET_OP3_VAL, 0x00, 0x00)));
   APPEND_BYTE(GET_SIZE_32_SEC_2(ENCODE_R(I_ADDU, GET_OP1_VAL, GET_OP2_VAL, GET_OP3_VAL, 0x00, 0x00)));
   APPEND_BYTE(GET_SIZE_32_SEC_3(ENCODE_R(I_ADDU, GET_OP1_VAL, GET_OP2_VAL, GET_OP3_VAL, 0x00, 0x00)));
@@ -227,7 +227,7 @@ encode
 #define GET_OP1 arg_table->data[0]
 //Access Value from operand
 #define GET_OP1_VAL arg_table->data[0].value
-//Acess Name from operand
+//Access Name from operand
 #define GET_OP1_NAME arg_table->data[0].name
 //Access Domain from operand
 #define GET_OP1_DOMAIN arg_table->data[0].domain
@@ -237,12 +237,12 @@ encode
 
 ```c
 
-#define REGISTER "register"
+#define REGISTER "registers"
 #define NUMERIC "numeric"
 #define ADDRESS "address"
 ```
 
 # Misc
 
-To enable debuging the macro `_DEBUG_` has to be defined in the file `debug.h`
+To enable debugging the macro `_DEBUG_` has to be defined in the file `debug.h`
 

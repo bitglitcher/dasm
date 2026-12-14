@@ -18,7 +18,7 @@
 #define ENCODE_MOVF(hl_t, hl_s, ft, op, rt, s1) (unsigned short)((0x06) | (hl_t << 3) | (hl_s << 4) | (ft << 5) | (op << 6) | (rt << 10) | (s1 << 13))
 #define ENCODE_JMPFR(ivr, op, ap, t1, t2) (unsigned short)((0x07) | (ivr << 3) | (op << 4) | (ap << 7) | (t1 << 10) | (t2 << 13))
 
-/*Argument templates to be used in D16i.c intead of using explisit values*/
+/*Argument templates to be used in D16i.c instead of using explisit values*/
 #define TYPE_HI 0x00
 #define TYPE_LO 0x01
 
@@ -34,7 +34,7 @@
      4, 5, 6, 7,\
      0, 1, 2}
 
-/*To diferentiate different types of registers*/
+/*To differentiate different types of registers*/
 #define REG_CLASSES \
     {0, 0, 0, 0,\
      0, 0, 0, 0,\
@@ -57,7 +57,7 @@
 #define TARGET_KEYWORDS_TYPES \
     {TYPE_HI, TYPE_LO}
 
-/*Function prototypes must, have sometype of contex on runtime*/
+/*Function prototypes must, have sometype of context on runtime*/
 /*op and name to give context, ARG_TABLE to assemble and bin buffer*/
 void assemble_alu(BIN_BUFFER* bin_buffer, ARG_TABLE* arg_table, int op);
 void assemble_loadi(BIN_BUFFER* bin_buffer, ARG_TABLE* arg_table, int op);

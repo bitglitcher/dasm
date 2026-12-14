@@ -12,7 +12,7 @@
 extern char* keywords [];
 extern int keyword_id [];
 
-/*Structs for the instruction maching*/
+/*Structs for the instruction matching*/
 typedef struct
 {
 	int op; //Instruction op
@@ -68,7 +68,7 @@ void reset_identifiers();
 #define TYPE_STRUCT_MEMBER	0x03
 #define TYPE_DONT_CARE  	0xffae
 
-//Register clases Classess
+//Register classes Classes
 #define CLASS_GPR  0
 #define CLASS_SPR  1
 #define CLASS_SEC  2

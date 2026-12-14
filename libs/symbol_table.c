@@ -47,13 +47,13 @@ SYMBOL_NODE* search_symbol(SYMBOL_TABLE* symbol_table, char* name, char* domain)
     //Check is table exist xdxdxd
     if(symbol_table)
     {
-        //Now loop throught the whole thing
+        //Now loop through the whole thing
         for(int i = 0;i <= symbol_table->size;i++)
         {
             //Check node exists
             if((symbol_table->data + i) != NULL)
             {
-                //Compare node atributtes
+                //Compare node attributes
                 if((strcmp(symbol_table->data[i].name, name) == 0) && (strcmp(symbol_table->data[i].domain, domain) == 0))
                 {
                     return (symbol_table->data + i);
@@ -70,7 +70,7 @@ void reset_symbol_table(SYMBOL_TABLE* symbol_table)
 {
     symbol_table->wait_slot = true;
     symbol_table->size = 0;
-    //Data will not be reseted, so it will have garbage
+    //Data will not be reset, so it will have garbage
 }
 
 /*This function will append table 1 to table 0*/

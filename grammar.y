@@ -66,7 +66,7 @@ commands: /* empty */
 command:
     instruction
     |
-    defenition
+    definition
     |
     label
     |
@@ -174,18 +174,18 @@ instruction:
     }
     ;
 
-defenition_exp:
+definition_exp:
     instruction
     |
     label
     |
-    defenition_exp instruction
+    definition_exp instruction
     |
-    defenition_exp label
+    definition_exp label
     ;
 
-defenition:
-          DEF '{' defenition_exp '}'
+definition:
+          DEF '{' definition_exp '}'
     {
         printf("DEF\n");
     }

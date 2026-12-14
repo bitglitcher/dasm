@@ -170,7 +170,7 @@ recusive_def_branch:
 def:
    	DEF IDENTIFIER 
 	   	{
-			//Create an enrty on the symbol table
+			//Create an entry on the symbol table
 			append_symbol(&symbol_table, $2, TYPE_DEF, 0, "none", TYPE_DEF);
 			domain = $2;
 		}

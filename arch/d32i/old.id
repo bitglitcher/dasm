@@ -2,7 +2,7 @@
 /* Instruction definition of d32i for the DASM assembler*/
 
 
-//predefined clases
+//predefined classes
 
 arg hi_lo{
 	(lo){1},

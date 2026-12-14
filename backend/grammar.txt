@@ -1,4 +1,4 @@
-//Types of predifined arguments
+//Types of predefined arguments
 
 //numeric hexadecimal, decimal, floating porint, signed decimals
 //The backend internals definition leguage
@@ -57,6 +57,6 @@ max
 encode
 assemble
 identifiers
-brakets
+brackets
 parenthesis
 
