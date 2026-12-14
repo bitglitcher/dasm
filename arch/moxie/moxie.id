@@ -1128,8 +1128,8 @@ def NOP
     encode 
     {
     "
-        APPEND_BYTE(GET_SIZE_32_SEC_1(ENCODE_AB(NOP_OP, GET_OP1_VAL, GET_OP2_VAL)));
-        APPEND_BYTE(GET_SIZE_32_SEC_2(ENCODE_AB(NOP_OP, GET_OP1_VAL, GET_OP2_VAL))); 
+        APPEND_BYTE(GET_SIZE_32_SEC_1(ENCODE_AB(NOP_OP, 0x00, 0x00)));
+        APPEND_BYTE(GET_SIZE_32_SEC_2(ENCODE_AB(NOP_OP, 0x00, 0x00)));
     "
     }
 
@@ -1242,7 +1242,8 @@ def RET
     encode 
     {
     "
-    
+        APPEND_BYTE(GET_SIZE_32_SEC_1(ENCODE_AB(RET_OP, 0x00, 0x00)));
+        APPEND_BYTE(GET_SIZE_32_SEC_2(ENCODE_AB(RET_OP, 0x00, 0x00)));
     "
     }
 

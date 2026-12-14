@@ -87,7 +87,7 @@ def mov {
 def add {
 
     arg_template{
-    (op0){register},
+    (op0){registers},
     (op1){registers, numeric}
     }
 

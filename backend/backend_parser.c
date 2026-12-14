@@ -172,7 +172,7 @@ void gen_keywords(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _h_file)
             }
         }
         //Separate lines on the header file
-        fprintf(_h_file, "extern int N_ARG_NODES;\n", n_arg_nodes);
+        fprintf(_h_file, "extern int N_ARG_NODES;\n");
         fputs("\n", _h_file);
     }
 }
@@ -230,7 +230,7 @@ void gen_arg_template(SYMBOL_TABLE* symbol_table, FILE* c_file, FILE* h_file)
                         }
                         fprintf(c_file, "\"%s\"", symbol_table->data[i].list->data[x].identifier);
                     }
-                    printf("sizeof %d\n", sizeof(symbol_table->data[i]));
+                    printf("sizeof %zu\n", sizeof(symbol_table->data[i]));
                     fprintf(c_file, "}, .size = %d};\n", symbol_table->data[i].list->size);
                 }
             }	
@@ -337,7 +337,7 @@ void gen_ins(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _h_file)
             }
         }
         fprintf(_c_file, "int N_INS_TEMPLATES = %d;\n", INS_TEMPLATES_CNT);
-        fprintf(_h_file, "extern int N_INS_TEMPLATES;\n", INS_TEMPLATES_CNT);
+        fprintf(_h_file, "extern int N_INS_TEMPLATES;\n");
         first = true;
 
         //Now define the structure that holds all the instruction node pointers
@@ -377,11 +377,19 @@ void gen_ins_encoding(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _c_header
                 {
                     printf("Instruction Encoding Found -> %s\n", symbol_table->data[i].name);   
                     printf("\nEncoding Domain %s\n", symbol_table->data[i].domain);
-                    //Delete semicolons from strings
-                    char* new_string = malloc(sizeof(char) * (strlen (symbol_table->data[i].name) - 2));
-                    memcpy(new_string, symbol_table->data[i].name + 1, strlen(symbol_table->data[i].name));
-                    *(new_string + strlen(new_string) - 1) = ' ';
+                    char* new_string = strdup(symbol_table->data[i].name + 1);
+                    if(!new_string)
+                    {
+                        fprintf(stderr, "backend_gen: fatal error: allocating encoder macro\n");
+                        exit(EXIT_FAILURE);
+                    }
+                    size_t length = strlen(new_string);
+                    if(length > 0)
+                    {
+                        new_string[length - 1] = ' ';
+                    }
                     fprintf(_c_header, "#define %s_encode%s\n", symbol_table->data[i].domain, new_string);
+                    free(new_string);
                 }   
             }
         }
@@ -414,24 +422,26 @@ void gen_ins_functions(SYMBOL_TABLE* symbol_table, FILE* _c_file, FILE* _c_heade
                                 {
                                     printf("Instruction Encoding Found -> %s\n", symbol_table->data[x].name);   
                                     printf("\nEncoding Domain %s\n", symbol_table->data[x].domain);
-                                    //Delete semicolons from strings
-                                    char* new_string = malloc(sizeof(char) * (strlen (symbol_table->data[x].name)));
-                                    memcpy(new_string, symbol_table->data[x].name + 1, strlen(symbol_table->data[x].name));
-                                    *(new_string + strlen(new_string) - 1) = ' ';
-
-                                    //Now that the semicolons have been removed
-                                    //Remove \" characters from the File
-                                    //This will leave black spaces and should later be fixed
-                                    //By shifting the characters
-                                    for(int y = 0;y <= strlen(new_string);y++)
+                                    char* new_string = strdup(symbol_table->data[x].name + 1);
+                                    if(!new_string)
                                     {
-                                        if((new_string[y] == '\\') & (new_string[y + 1] == '\"'))
+                                        fprintf(stderr, "backend_gen: fatal error: allocating encoder text\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+                                    size_t length = strlen(new_string);
+                                    if(length > 0)
+                                    {
+                                        new_string[length - 1] = ' ';
+                                    }
+                                    for(size_t y = 0; y + 1 < length; y++)
+                                    {
+                                        if(new_string[y] == '\\' && new_string[y + 1] == '\"')
                                         {
-                                            *(new_string + y) = ' ';
+                                            new_string[y] = ' ';
                                         }
-
                                     }
                                     fprintf(_c_file, "%s\n", new_string);
+                                    free(new_string);
                                 }
                             }   
                         }
@@ -463,6 +473,19 @@ FILE* c_file = NULL;
 FILE* c_header = NULL;
 FILE* input_file = NULL;
 char* input_buffer = NULL; //Data from input file
+
+static char* make_output_path(const char* prefix, const char* filename)
+{
+    size_t size = strlen(prefix) + strlen(filename) + 1;
+    char* path = malloc(size);
+    if(!path)
+    {
+        fprintf(stderr, "backend_gen: fatal error: allocating output path\n");
+        exit(EXIT_FAILURE);
+    }
+    snprintf(path, size, "%s%s", prefix, filename);
+    return path;
+}
 
 int main(int argc, char* argv[])
 {
@@ -497,14 +520,17 @@ int main(int argc, char* argv[])
     }
 
     //Open or create output files
-    char* concat_string = strdup(arguments.prefix);
-    concat_string = strcat(concat_string, DEFAULT_HEADER_FILE);
-    c_header = fopen(concat_string, "w"); 
-    free(concat_string); //Free old string
-    concat_string = strdup(arguments.prefix); //Create new string from .prefix
-    concat_string = strcat(concat_string, DEFAULT_C_FILE);
-    c_file = fopen (concat_string, "w");
-    free(concat_string);
+    char* header_path = make_output_path(arguments.prefix, DEFAULT_HEADER_FILE);
+    char* c_path = make_output_path(arguments.prefix, DEFAULT_C_FILE);
+    c_header = fopen(header_path, "w");
+    c_file = fopen(c_path, "w");
+    free(header_path);
+    free(c_path);
+    if(!c_header || !c_file)
+    {
+        fprintf(stderr, "backend_gen: fatal error: creating output files\n");
+        exit(EXIT_FAILURE);
+    }
     input_file = fopen(arguments.input_file, "rb");
 
     printf("Directory after: %s\n", arguments.input_file);
@@ -522,21 +548,20 @@ int main(int argc, char* argv[])
         file_size = ftell(input_file);
         //Go to the begining
         rewind (input_file);
-        printf("file size: %d\n", file_size);
-        input_buffer = malloc(sizeof(char) * file_size); //Alloc memory for buffer
-        //Now copy the data to the buffer
-        size_t read_bytes = fread(input_buffer, sizeof(char), file_size, input_file);
-        printf("Check!");
-        if(read_bytes != file_size)
-        {
-            printf(ANSI_COLOR_RED "error: " ANSI_COLOR_RESET "reading file\n");
-            exit(1);
-        }
+        printf("file size: %ld\n", file_size);
+        input_buffer = malloc((size_t)file_size + 1);
         if(!input_buffer)
         {
             printf(ANSI_COLOR_RED "error: " ANSI_COLOR_RESET "allocating memory\n");
             exit(1);
         }
+        size_t read_bytes = fread(input_buffer, sizeof(char), file_size, input_file);
+        if(read_bytes != (size_t)file_size)
+        {
+            printf(ANSI_COLOR_RED "error: " ANSI_COLOR_RESET "reading file\n");
+            exit(1);
+        }
+        input_buffer[file_size] = '\0';
         fclose(input_file);
     }
 
@@ -548,12 +573,12 @@ int main(int argc, char* argv[])
         //Call preprocessor functions
         input_buffer = remove_line_comment(input_buffer, file_size);
         input_buffer = remove_block_comment(input_buffer, file_size);
-        printf("Fuck shit\n");
-
         //Begin parsing the main file
         yy_scan_bytes(input_buffer, file_size);
         yyparse();
-        print_symbol_table(&symbol_table);
+        #ifdef _DEBUG_
+            print_symbol_table(&symbol_table);
+        #endif
         //Produce PROLOGUE
         fputs(PROLOGUE_H, c_header);
         fputs(PROLOGUE_C, c_file);

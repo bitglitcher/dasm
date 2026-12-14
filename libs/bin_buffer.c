@@ -7,24 +7,20 @@
 
 void append_byte(BIN_BUFFER* bin_buffer, char byte)
 {
-    //Take wait slot
-    if(bin_buffer->wait_slot)
-    {
-        bin_buffer->wait_slot = false;
-    }
-    else
-    {
-        bin_buffer->size++;
-    }
-    //Check capacity
     if(bin_buffer->size >= bin_buffer->capacity)
     {
         bin_buffer->capacity *= 2;
-        bin_buffer->data = realloc(bin_buffer->data, sizeof(char) * bin_buffer->capacity);
+        char* data = realloc(bin_buffer->data, sizeof(char) * bin_buffer->capacity);
+        if(!data)
+        {
+            fprintf(stderr, "dasm: fatal error: allocating output buffer\n");
+            exit(EXIT_FAILURE);
+        }
+        bin_buffer->data = data;
     }
 
-    //Apend data
-    bin_buffer->data[bin_buffer->size]  = byte;
+    bin_buffer->data[bin_buffer->size] = byte;
+    bin_buffer->size++;
 }
 
 void init_buffer(BIN_BUFFER_TABLE* bin_buffer_table)

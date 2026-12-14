@@ -1,50 +1,63 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
 #include "obj_file.h"
 #include "libs/terminal_colors.h"
 
-
-FILE* serialize(char* name, OBJ_FILE* obj_file)
+static bool write_u32_le(FILE* file, uint32_t value)
 {
-    //Open File
-    FILE* file = fopen(name, "w+");
+    unsigned char bytes[] = {
+        value & 0xff,
+        (value >> 8) & 0xff,
+        (value >> 16) & 0xff,
+        (value >> 24) & 0xff
+    };
+    return fwrite(bytes, sizeof(char), sizeof(bytes), file) == sizeof(bytes);
+}
 
-    //Write to file OBJ_FILE
-    //size_t fwrite ( const void * ptr, size_t size, size_t count, FILE * stream );
-    if(file == NULL)
-    {
-        printf("dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": creating object file\n");
-        return NULL; 
-    }
-    else
-    {
-        //Calculate the lenght of all RELOC strings
-        int reloc_names_size = 0;
-        for(int i = 0;i <= obj_file->reloc_table.size - 1;i++)
-        {
-            if(obj_file->reloc_table.reloc + i)
-            {
-                reloc_names_size += obj_file->reloc_table.reloc[i].size;
-            }
-        }
-        //Allocate the memory for the buffer
-        char* buffer = malloc(sizeof(OBJ_FILE) + obj_file->size + obj_file->reloc_table.size + reloc_names_size);
+static bool write_data(FILE* file, const void* data, size_t size)
+{
+    return size == 0 || fwrite(data, sizeof(char), size, file) == size;
+}
 
-        //Serialize struct data into buffer
-        memcpy(buffer, &obj_file->reloc_table.size, sizeof(int));
-        int name_size = 0;
-        for(int i = 0; i <= obj_file->reloc_table.size - 1;i++)
-        {
-            memcpy(buffer + sizeof(int) + (i * sizeof(RELOC)) + name_size, &obj_file->reloc_table.reloc[i].pointer, sizeof(int));
-            memcpy(buffer + sizeof(int) + (i * sizeof(RELOC)) + sizeof(int) + name_size, &obj_file->reloc_table.reloc[i].size, sizeof(int));
-            memcpy(buffer + sizeof(int) + (i * sizeof(RELOC)) + (sizeof(int) * 2) + name_size, obj_file->reloc_table.reloc[i].name, strlen(obj_file->reloc_table.reloc[i].name));
-            name_size += strlen(obj_file->reloc_table.reloc[i].name);
-        }
-        memcpy(buffer + sizeof(int) + (obj_file->reloc_table.size * sizeof(RELOC)) + (sizeof(int) * 2) + name_size, &obj_file->size, sizeof(int));
-        memcpy(buffer + sizeof(int) + (obj_file->reloc_table.size * sizeof(RELOC)) + (sizeof(int) * 3) + name_size, obj_file->binary_data, obj_file->size);
-        
-        //Write file
-        fwrite(buffer, sizeof(char), sizeof(OBJ_FILE) + obj_file->size + obj_file->reloc_table.size + reloc_names_size, file);
+bool serialize(char* name, OBJ_FILE* obj_file)
+{
+    if(!obj_file || obj_file->size < 0 || obj_file->reloc_table.size < 0 ||
+            (obj_file->size > 0 && !obj_file->binary_data))
+    {
+        return false;
     }
+
+    FILE* file = fopen(name, "wb");
+    if(!file)
+    {
+        fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": creating object file\n");
+        return false;
+    }
+
+    bool ok = write_u32_le(file, (uint32_t)obj_file->reloc_table.size);
+    for(int i = 0; ok && i < obj_file->reloc_table.size; i++)
+    {
+        RELOC* reloc = &obj_file->reloc_table.reloc[i];
+        if(reloc->size < 0 || (reloc->size > 0 && !reloc->name))
+        {
+            ok = false;
+            break;
+        }
+        ok = write_u32_le(file, (uint32_t)reloc->pointer) &&
+            write_u32_le(file, (uint32_t)reloc->size) &&
+            write_data(file, reloc->name, reloc->size);
+    }
+    ok = ok && write_u32_le(file, (uint32_t)obj_file->size) &&
+        write_data(file, obj_file->binary_data, obj_file->size);
+
+    if(fclose(file) != 0)
+    {
+        ok = false;
+    }
+    if(!ok)
+    {
+        fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": writing object file\n");
+    }
+    return ok;
 }

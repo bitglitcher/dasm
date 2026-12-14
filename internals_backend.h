@@ -19,13 +19,12 @@ extern int target_keywords_vals [];
 extern INS_NODE_TEMPLATE* instructions [];
 
 
-void assemble_ins(char* name, ARG_TABLE* arg_table);
+bool assemble_ins(char* name, ARG_TABLE* arg_table);
+int instruction_size(char* name, int nargs);
 
 ARG_NODE_TEMPLATE match_args(char* name);
 
-void increment_addr();
-
-int addr;
+extern int addr;
 
 extern BIN_BUFFER bin_buffer;
 

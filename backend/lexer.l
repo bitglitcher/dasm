@@ -63,7 +63,7 @@ void print_symbol_table(SYMBOL_TABLE* symbol_table)
         printf("\tscope_type %d -> %s\n", symbol_table->data[i].scope_type, scope_names [symbol_table->data[i].scope_type]);
         printf("\tname %s\n", symbol_table->data[i].name);
         printf("\ttype %d\n", symbol_table->data[i].type);
-        printf("\tlist 0x%x\n", symbol_table->data[i].list);
+        printf("\tlist %p\n", (void*)symbol_table->data[i].list);
         if(symbol_table->data[i].list)
         {
             for(int x = 0;x <= symbol_table->data[i].list->size;x++)

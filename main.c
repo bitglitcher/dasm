@@ -1,8 +1,3 @@
-/*
-Autor: Benjamin Herrera Navarro
-6:20AM Implementando una gramatica simple, como prueba del assembler
-*/
-
 #include <argp.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -13,17 +8,17 @@ Autor: Benjamin Herrera Navarro
 #include "libs/symbol_table.h"
 #include "internals.h"
 #include "obj_file.h"
-#include "debug.h"
 
 const char *argp_program_version = "dasm";
 const char *argp_program_bug_address = "<bitglitcher@github.com>";
 static char doc[] = "DASM a portable Assembler.";
-static char args_doc[] = "[FILENAME]...";
+static char args_doc[] = "[FILENAME]";
 
 static struct argp_option options[] = { 
-    { "output", 'o', "FILE", 0, "Place output file as <file>."},
-    { "raw", 'r', 0, 0, "Output raw bytes."},
-    { "table", 't', 0, 0, "Display symbol table."},
+    { "output", 'o', "FILE", 0, "Place output file as <file>.", 0},
+    { "raw", 'r', 0, 0, "Output raw bytes.", 0},
+    { "table", 't', 0, 0, "Display symbol table.", 0},
+
     { 0 } 
 };
 
@@ -34,41 +29,43 @@ struct arguments {
     bool raw;
 };
 
-static error_t parse_opt(int key, char *arg, struct argp_state *state) {
+static error_t parse_opt(int key, char *arg, struct argp_state *state)
+{
     struct arguments *arguments = state->input;
     switch (key) {
-        case 'o': arguments->output_file = strdup(arg); break;
-        case 't': arguments->table_display = true; break;
-        case 'r': arguments->raw = true; break;
-        case ARGP_KEY_ARG: arguments->input_file = strdup(arg); return 0;
-        default: return ARGP_ERR_UNKNOWN;
+        case 'o':
+            arguments->output_file = strdup(arg);
+            break;
+        case 't':
+            arguments->table_display = true;
+            break;
+        case 'r':
+            arguments->raw = true;
+            break;
+        case ARGP_KEY_ARG:
+            if(arguments->input_file)
+            {
+                argp_error(state, "only one input file may be specified");
+            }
+            arguments->input_file = strdup(arg);
+            break;
+        default:
+            return ARGP_ERR_UNKNOWN;
     }   
     return 0;
 }
 
 static struct argp argp = { options, parse_opt, args_doc, doc, 0, 0, 0 };
 
-
-//Lex and Bison Stuff
-extern int yyparse();
-extern int yy_scan_bytes ( const char *, int);
-extern int yylex();
+extern int yyparse(void);
+extern int yy_scan_bytes(const char *, int);
 extern int yylex_destroy(void);
 
-
-extern void init_internals();
-//FILE TABLE
 FILE_TABLE file_table;
 SYMBOL_TABLE symbol_table;
-
-//Parsing variables
 bool dry_run = true;
-
-//Bin buffer
+bool had_error = false;
 BIN_BUFFER bin_buffer;
-
-
-//Ins buffer
 
 void print_symbol_table(SYMBOL_TABLE* symbol_table)
 {
@@ -76,7 +73,11 @@ void print_symbol_table(SYMBOL_TABLE* symbol_table)
     printf("size: %d\n", symbol_table->size);
     printf("capacity: %d\n", symbol_table->capacity);
     printf("wait_slot: %d\n", symbol_table->wait_slot);
-    for(int i = 0;i <= symbol_table->size;i++)
+    if(symbol_table->wait_slot)
+    {
+        return;
+    }
+    for(int i = 0; i <= symbol_table->size; i++)
     {
         printf("NODE: 0x%x\n", i);
         printf("\taddr %d\n", symbol_table->data[i].addr);
@@ -88,124 +89,123 @@ void print_symbol_table(SYMBOL_TABLE* symbol_table)
 
 int main(int argc, char *argv[])
 {
-    struct arguments arguments;
-    arguments.output_file = NULL;
-    arguments.input_file = NULL;
-    arguments.table_display = false;
-    arguments.raw = false;
+    struct arguments arguments = {0};
+    int status = EXIT_FAILURE;
 
     argp_parse(&argp, argc, argv, 0, 0, &arguments);
 
-    if(arguments.input_file != NULL)
+    if(!arguments.input_file)
     {
-        printf("Input File %s\n", arguments.input_file);
-        if(arguments.output_file == NULL)
-        {
-            if(arguments.raw)
-            {
-                arguments.output_file = "ROM.bin";
-            }
-            else
-            {
-                printf("Using default output -> obj.bin\n");
-                arguments.output_file = "obj.o";
-            }
+        fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": no input file\n");
+        return EXIT_FAILURE;
+    }
             
-        }
-        else
-        {
-            printf("Using specified output -> %s\n", arguments.output_file);
-        }
-        //File table
-        init_file_table(&file_table);
-        init_symbol_table(&symbol_table);
-        init_internals();
-        //Init Bin Buffer
-        bin_buffer.size = 0;
-        bin_buffer.capacity = 8;
-        bin_buffer.wait_slot = true;
-        bin_buffer.data = malloc(sizeof(char) * bin_buffer.capacity);
-
-
-        append_file(&file_table, arguments.input_file);
-        //Parse first file
-        FILE_NODE* file_node = search_file(&file_table, arguments.input_file);
-        if(file_node)
-        {
-            dry_run = true;
-            yy_scan_bytes(file_node->data, file_node->size);
-            yyparse();
-            yylex_destroy();
-            dry_run = false;
-            yy_scan_bytes(file_node->data, file_node->size);
-            yyparse();
-            if(arguments.table_display) print_symbol_table(&symbol_table);
-
-            //Now print the contents of the assembled file
-            const int n_col = 4;
-            int col_cnt = 0;
-            printf("Size of Bin_buffer %d\n", bin_buffer.size); 
-            printf("Contents of Bin_Buffer:\n\n");
-            for(int i = 0; i <= bin_buffer.size + 1;i++)
-            {
-                if(col_cnt == n_col)
-                {
-                    printf("\n");
-                    col_cnt = 0;
-                }
-                printf("0x%02x ", bin_buffer.data[i] & 0xff); 
-                col_cnt++;
-            }
-            printf("\n");
-            if(arguments.raw)
-            {
-                FILE* raw_output = fopen(arguments.output_file, "w+");
-                if(raw_output == NULL)
-                {
-                    printf("dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": creating object file\n");
-                    return -1; 
-                }
-                else
-                {
-                    if(raw_output == NULL)
-                    {
-                        printf("dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": creating object file\n");
-                        return -1; 
-                    }
-                    else
-                    {   
-                        //Write file
-                        fwrite(bin_buffer.data, sizeof(char), bin_buffer.size, raw_output);
-                    }
-                }
-            }
-            else
-            {
-                printf("\n");
-                //Transfer bin_buffer to the object file structure
-                OBJ_FILE obj; 
-                obj.size = bin_buffer.size + 1;
-                obj.binary_data = malloc(sizeof(char) * obj.size);
-                obj.reloc_table.reloc = malloc(sizeof(RELOC) * 1);
-                obj.reloc_table.size = 1;
-                obj.reloc_table.reloc[0].name = "hola";
-                obj.reloc_table.reloc[0].size = strlen(obj.reloc_table.reloc[0].name);
-                memcpy(obj.binary_data, bin_buffer.data, obj.size);
-                serialize(arguments.output_file, &obj);
-            }
-            
-        }
-        else
-        {
-            printf("dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": empty file_node\n");
-        }
-
+    printf("Input File %s\n", arguments.input_file);
+    if(!arguments.output_file)
+    {
+        arguments.output_file = arguments.raw ? "ROM.bin" : "obj.o";
+        printf("Using default output -> %s\n", arguments.output_file);
     }
     else
     {
-        printf("dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": no input file\n");
+        printf("Using specified output -> %s\n", arguments.output_file);
     }
 
-    //FILE* main_file;
-    //fopen(main_file, )
+    init_file_table(&file_table);
+    init_symbol_table(&symbol_table);
+    bin_buffer.size = 0;
+    bin_buffer.capacity = 8;
+    bin_buffer.wait_slot = false;
+    bin_buffer.data = malloc(sizeof(char) * bin_buffer.capacity);
+    if(!bin_buffer.data)
+    {
+        fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": allocating output buffer\n");
+        return EXIT_FAILURE;
+    }
+
+    append_file(&file_table, arguments.input_file);
+    FILE_NODE* file_node = search_file(&file_table, arguments.input_file);
+    if(!file_node)
+    {
+        fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": reading input file\n");
+        goto cleanup;
+    }
+
+    dry_run = true;
+    yy_scan_bytes(file_node->data, file_node->size);
+    if(yyparse() != 0)
+    {
+        had_error = true;
+    }
+    yylex_destroy();
+
+    if(!had_error)
+    {
+        dry_run = false;
+        yy_scan_bytes(file_node->data, file_node->size);
+        if(yyparse() != 0)
+        {
+            had_error = true;
+        }
+        yylex_destroy();
+    }
+
+    if(arguments.table_display)
+    {
+        print_symbol_table(&symbol_table);
+    }
+    if(had_error)
+    {
+        fprintf(stderr, "dasm: assembly failed; no output written\n");
+        goto cleanup;
+    }
+
+    printf("Size of Bin_buffer %d\n", bin_buffer.size);
+    printf("Contents of Bin_Buffer:\n\n");
+    for(int i = 0; i < bin_buffer.size; i++)
+    {
+        printf("0x%02x ", bin_buffer.data[i] & 0xff);
+        if((i + 1) % 4 == 0)
+        {
+            printf("\n");
+        }
+    }
+    printf("\n");
+
+    if(arguments.raw)
+    {
+        FILE* raw_output = fopen(arguments.output_file, "wb");
+        if(!raw_output)
+        {
+            fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": creating output file\n");
+            goto cleanup;
+        }
+        bool write_ok = fwrite(bin_buffer.data, sizeof(char), bin_buffer.size, raw_output) == (size_t)bin_buffer.size;
+        if(fclose(raw_output) != 0)
+        {
+            write_ok = false;
+        }
+        if(!write_ok)
+        {
+            fprintf(stderr, "dasm: " ANSI_COLOR_RED "fatal error" ANSI_COLOR_RESET ": writing output file\n");
+            goto cleanup;
+        }
+    }
+    else
+    {
+        OBJ_FILE obj = {0};
+        obj.size = bin_buffer.size;
+        obj.binary_data = bin_buffer.data;
+        if(!serialize(arguments.output_file, &obj))
+        {
+            goto cleanup;
+        }
+    }
+
+    status = EXIT_SUCCESS;
+
+cleanup:
+    free(bin_buffer.data);
+    delete_table(&file_table);
+    return status;
 }

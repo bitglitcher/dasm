@@ -58,3 +58,9 @@ dkms.conf
 
 #VIM SWP Files
 *.swp
+# Project build output
+build/
+backend/backend_gen
+backend/grammar.output
+ROM.bin
+obj.o

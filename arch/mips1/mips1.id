@@ -232,7 +232,7 @@ def mdiv {
     }
 
     mnemonic {
-        "mdiv"
+        "div"
     }
 }
 def and {

@@ -36,6 +36,6 @@
 
 #define APPEND_BYTE(byte) append_byte(bin_buffer, byte)
 
-#define REGISTER "register"
+#define REGISTER "registers"
 #define NUMERIC "numeric"
 #define ADDRESS "address"

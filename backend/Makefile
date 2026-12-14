@@ -9,11 +9,11 @@ backend_gen: grammar.y lexer.l ../preprocessor/preprocessor.c backend_parser.c
 	$(CC) $(FLAGS) lex.yy.c grammar.tab.c symbol_table.c ../preprocessor/preprocessor.c backend_parser.c -g -o backend_gen
 
 clean:
-	rm grammar.tab.c
-	rm grammar.tab.h
-	rm lex.yy.c
-	rm grammar.output
-	rm backend_gen
+	rm -f grammar.tab.c
+	rm -f grammar.tab.h
+	rm -f lex.yy.c
+	rm -f grammar.output
+	rm -f backend_gen
 	#rm target.*
 
 run:

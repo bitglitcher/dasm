@@ -16,7 +16,7 @@ typedef struct
 
 typedef struct
 {
-    size_t size; //Always points to the last added entry index.
+    size_t size;
     size_t capacity;
     define_entry_t* define_entry;
 } preprocessor_table_t;

@@ -49,8 +49,9 @@ int return_token(char* identifier);
 
 //Identifier stuff
 
-extern char* identifiers [2];
+extern char* identifiers [4];
 extern int identifier_index;
+extern bool had_error;
 
 #define IDENTIFIER_0 identifiers [0] 
 #define IDENTIFIER_1 identifiers [1]

@@ -1,5 +1,7 @@
-//This file describes the contents of the generated object files
-//
+#ifndef OBJ_FILE_H
+#define OBJ_FILE_H
+
+#include <stdbool.h>
 
 typedef struct
 {
@@ -11,7 +13,7 @@ typedef struct
 typedef struct
 {
     int size;
-    RELOC* reloc; //Reloc Entry
+    RELOC* reloc;
 } RELOC_TABLE;
 
 typedef struct
@@ -21,6 +23,6 @@ typedef struct
     char* binary_data;
 } OBJ_FILE;
 
+bool serialize(char* name, OBJ_FILE* obj_file);
 
-//Functions to serialize the object file struct
-FILE* serialize(char* name, OBJ_FILE* obj_file);
+#endif

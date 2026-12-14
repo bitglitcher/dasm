@@ -30,7 +30,8 @@ extern int yylex();
 
 void yyerror(const char *str)
 {
-        fprintf(stderr,"error: on line %d, %s before token: %s\n",yylineno ,str, yytext);
+    fprintf(stderr, "error: on line %d, %s before token: %s\n", yylineno, str, yytext ? yytext : "end of input");
+    had_error = true;
 }
 
 extern char* identifier_name;
@@ -44,6 +45,7 @@ char* ins;
 extern bool dry_run;
 
 int struct_size_cnt;
+int argument_count;
 %}
 
 %union
@@ -54,7 +56,7 @@ int struct_size_cnt;
 %token OPERATION SEMICOLON DEF ALLOC INS STRUCT BYTE
 %token <val> NUMBER
 %token <id> IDENTIFIER
-%type <id> struct_type_def argument
+%type <id> struct_type_def argument_exp
 
 %%
 commands: /* empty */
@@ -72,6 +74,10 @@ command:
     ;
 
 argument:
+    { argument_count++; } argument_exp
+    ;
+
+argument_exp:
     IDENTIFIER '.' IDENTIFIER
     {
         if(!dry_run)
@@ -89,7 +95,8 @@ argument:
             }
             else
             {
-                printf("error: no %s.%s was found", $3, $1);
+                fprintf(stderr, "error: no %s.%s was found\n", $1, $3);
+                had_error = true;
             }
         }
     }
@@ -138,6 +145,7 @@ arguments:
 instruction:
     IDENTIFIER
     {   
+        argument_count = 0;
         if(!dry_run)
         {
             #ifdef _DEBUG_
@@ -148,12 +156,20 @@ instruction:
         }
     } arguments ';'
     {
-        if(!dry_run)
+        if(dry_run)
+        {
+            int size = instruction_size($1, argument_count);
+            if(size >= 0)
+            {
+                addr += size;
+            }
+        }
+        else
         {
             assemble_ins($1, arg_table);
+            free(arg_table->data);
             free(arg_table);
         }
-        increment_addr();
         reset_identifiers();
     }
     ;
